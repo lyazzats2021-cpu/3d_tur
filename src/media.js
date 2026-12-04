@@ -57,8 +57,8 @@ function resizedImage(image, maxEdge) {
   });
 }
 
-export function releaseMedia(scene) {
-  if (scene.demo) return;
-  URL.revokeObjectURL(scene.url);
-  URL.revokeObjectURL(scene.thumbnail);
+export function releaseMedia(media) {
+  if (!media || media.demo) return;
+  URL.revokeObjectURL(media.url);
+  URL.revokeObjectURL(media.thumbnail);
 }

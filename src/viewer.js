@@ -19,7 +19,7 @@ function createPanoramaView(host, scene, onYaw, onError, onReady) {
   const viewer = window.pannellum.viewer(host, {
     ...limits,
     type: 'equirectangular',
-    panorama: scene.url,
+    panorama: scene.media.url,
     haov: coverage.width,
     vaov: coverage.height,
     hfov: Math.min(limits.maxHfov, requestedFov(scene)),
