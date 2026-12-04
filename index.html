@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f6fb">
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml">
+    <meta name="description" content="Учебная студия для загрузки и интерактивного просмотра панорам.">
+    <title>3D STUDIO TOUR · Конструктор виртуальных туров</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-icon" data-icon="box"></span>
+          <div><span class="brand-name">3D STUDIO<span> TOUR</span></span><span class="brand-caption">КОНСТРУКТОР ВИРТУАЛЬНЫХ ТУРОВ</span></div>
+        </div>
+        <label class="project-field">
+          <span data-icon="folder-open"></span>
+          <span class="sr-only">Название проекта</span>
+          <input id="project-name" maxlength="70" value="Учебный проект">
+        </label>
+        <button type="button" id="new-project" class="button button-primary"><span data-icon="plus"></span>Новый проект</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="workspace-heading" aria-labelledby="workspace-title">
+        <div class="workspace-copy">
+          <h1 id="workspace-title">Студия панорам</h1>
+          <p>Загружайте фотографии и исследуйте пространство со всех сторон.</p>
+        </div>
+        <button type="button" class="button button-quiet" id="help"><span data-icon="circle-help"></span> Справка</button>
+      </section>
+
+      <div class="studio-grid">
+        <aside class="panel library" aria-labelledby="library-title">
+          <div class="panel-heading"><span class="panel-icon blue" data-icon="images"></span><h2 id="library-title">Медиатека</h2></div>
+          <div class="panel-body library-body">
+            <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden>
+            <button type="button" id="dropzone" class="dropzone">
+              <span class="upload-icon" data-icon="cloud-upload"></span>
+              <strong>Загрузить фото</strong>
+              <span class="drop-hint">или перетащите сюда</span>
+              <span class="upload-formats">JPG, PNG, WebP · до 25 МБ</span>
+            </button>
+            <p id="file-errors" class="notice notice-error" role="alert" hidden></p>
+            <div class="section-label">ИЗОБРАЖЕНИЯ <span id="image-count" class="count">0</span></div>
+            <ul class="scene-list" id="scene-list" aria-label="Загруженные изображения"></ul>
+            <div class="type-section">
+              <label for="scene-type" class="section-label">ТИП ИЗОБРАЖЕНИЯ</label>
+              <div class="select-wrap">
+                <span data-icon="scan-line"></span>
+                <select id="scene-type" aria-describedby="type-hint" disabled>
+                  <option value="photo">Обычное фото</option>
+                  <option value="partial">Частичная панорама</option>
+                  <option value="sphere">Сферическая 360°</option>
+                </select>
+                <span data-icon="chevron-down"></span>
+              </div>
+              <p class="field-hint" id="type-hint">Выберите изображение.</p>
+            </div>
+          </div>
+        </aside>
+
+        <section class="panel viewer-panel" aria-labelledby="viewer-title">
+          <div class="panel-heading viewer-heading">
+            <span class="panel-icon teal" data-icon="scan-eye"></span>
+            <h2 id="viewer-title">Просмотр</h2>
+            <span class="viewer-mode" id="viewer-mode" hidden><i></i><span></span></span>
+          </div>
+          <div class="viewport" id="viewport">
+            <div id="panorama" class="panorama" aria-label="Область просмотра панорамы"></div>
+            <div class="viewer-message" id="viewer-message" aria-live="polite" hidden>
+              <span class="empty-icon" data-icon="image"></span>
+              <strong id="viewer-message-title"></strong>
+              <span id="viewer-message-text"></span>
+              <button type="button" class="button button-glass" id="load-demo" hidden><span data-icon="compass"></span> Открыть пример</button>
+            </div>
+            <div class="viewport-top" id="viewport-top" hidden>
+              <span class="scene-tag" id="scene-tag"><span data-icon="layers"></span><span id="scene-tag-name"></span></span>
+              <button type="button" class="icon-button glass" id="fullscreen" aria-label="На весь экран" title="На весь экран"><span data-icon="maximize"></span></button>
+            </div>
+            <div class="viewport-bottom" id="viewport-bottom" hidden>
+              <div class="orientation" id="orientation" aria-hidden="true"><span data-icon="navigation"></span><span id="orientation-angle">0°</span></div>
+              <div class="view-controls" aria-label="Управление просмотром" role="group">
+                <button type="button" class="icon-button" id="zoom-out" aria-label="Отдалить" title="Отдалить"><span data-icon="minus"></span></button>
+                <button type="button" class="icon-button" id="zoom-in" aria-label="Приблизить" title="Приблизить"><span data-icon="plus"></span></button>
+                <span class="control-divider"></span>
+                <button type="button" class="icon-button" id="reset-camera" aria-label="Сбросить камеру" title="Сбросить камеру"><span data-icon="rotate-ccw"></span></button>
+              </div>
+            </div>
+          </div>
+          <div class="viewer-footer">
+            <span data-icon="mouse"></span><span id="viewer-hint">Перетащите, чтобы осмотреться</span>
+            <span class="footer-separator"></span><span data-icon="zoom-in"></span><span>Колесо или щипок</span>
+          </div>
+        </section>
+
+        <aside class="panel inspector" aria-labelledby="inspector-title">
+          <div class="panel-heading"><span class="panel-icon violet" data-icon="sliders-horizontal"></span><h2 id="inspector-title">Параметры сцены</h2></div>
+          <div class="panel-body inspector-body">
+            <div>
+              <label for="scene-name" class="section-label">НАЗВАНИЕ СЦЕНЫ</label>
+              <input id="scene-name" type="text" maxlength="70" placeholder="Название сцены" disabled>
+            </div>
+            <div class="camera-section">
+              <h3 class="section-label"><span data-icon="aperture"></span> КАМЕРА</h3>
+              <div id="camera-fields"></div>
+            </div>
+            <p class="camera-hint"><span data-icon="info"></span><span id="camera-hint">Сброс камеры возвращает к заданному ракурсу.</span></p>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel filmstrip" aria-labelledby="filmstrip-title">
+        <div class="filmstrip-heading">
+          <div><span class="panel-icon amber" data-icon="panels-top-left"></span><h2 id="filmstrip-title">Сцены проекта</h2><span class="count" id="scene-count">0</span></div>
+          <span class="filmstrip-hint">Выберите сцену для просмотра</span>
+        </div>
+        <div id="thumbnails" class="thumbnails" aria-label="Миниатюры сцен"></div>
+      </section>
+
+      <footer class="workspace-footer">
+        <span><span data-icon="shield-check"></span> Фото обрабатываются на вашем устройстве</span>
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+      </footer>
+    </main>
+
+    <dialog id="help-dialog" class="dialog">
+      <form method="dialog">
+        <h2>Как работать в студии</h2>
+        <ol>
+          <li>Загрузите JPG, PNG или WebP или перетащите файл в медиатеку.</li>
+          <li>Выберите тип. Обычное фото открывается на плоскости. Для частичной эквидистантной панорамы укажите охват, а для полной сферической используйте развёртку 2:1.</li>
+          <li>Поворачивайте камеру мышью, пальцем или стрелками, когда фокус в просмотрщике. Меняйте масштаб колесом, щипком или кнопками.</li>
+          <li>Параметры камеры задают исходный ракурс. Кнопка сброса возвращает к этому ракурсу.</li>
+        </ol>
+        <p>Сцены хранятся в открытой вкладке. После обновления страницы загруженные файлы нужно выбрать снова.</p>
+        <button class="button button-primary" autofocus>Понятно</button>
+      </form>
+    </dialog>
+    <dialog id="new-dialog" class="dialog">
+      <form method="dialog">
+        <h2>Создать новый проект?</h2>
+        <p>Загруженные сцены и настройки текущего проекта будут удалены из студии.</p>
+        <div class="dialog-actions">
+          <button class="button button-quiet" value="cancel" autofocus>Отмена</button>
+          <button class="button button-primary" value="create">Создать</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
