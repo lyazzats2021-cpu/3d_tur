@@ -1,6 +1,7 @@
 import { clamp } from './scene.js';
 
 export function createPhotoView(host, scene, onError) {
+  const { url, width, height } = scene.media;
   const image = new Image();
   image.alt = scene.name;
   image.className = 'photo-image';
@@ -18,9 +19,9 @@ export function createPhotoView(host, scene, onError) {
   host.append(image);
 
   function draw() {
-    const fit = Math.min(host.clientWidth / scene.width, host.clientHeight / scene.height);
-    const boundX = Math.max(0, (scene.width * fit * scale - host.clientWidth) / 2);
-    const boundY = Math.max(0, (scene.height * fit * scale - host.clientHeight) / 2);
+    const fit = Math.min(host.clientWidth / width, host.clientHeight / height);
+    const boundX = Math.max(0, (width * fit * scale - host.clientWidth) / 2);
+    const boundY = Math.max(0, (height * fit * scale - host.clientHeight) / 2);
     x = clamp(x, -boundX, boundX);
     y = clamp(y, -boundY, boundY);
     image.style.transform = `translate(${x}px, ${y}px) rotate(${roll}deg) scale(${scale})`;
@@ -95,7 +96,7 @@ export function createPhotoView(host, scene, onError) {
     event.preventDefault();
   });
   image.addEventListener('error', onError, { signal: abort.signal });
-  image.src = scene.url;
+  image.src = url;
   draw();
 
   return {

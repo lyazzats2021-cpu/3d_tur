@@ -23,6 +23,12 @@ import panelsTopLeft from 'lucide-static/icons/panels-top-left.svg?raw';
 import shieldCheck from 'lucide-static/icons/shield-check.svg?raw';
 import trash2 from 'lucide-static/icons/trash-2.svg?raw';
 import minimize from 'lucide-static/icons/minimize.svg?raw';
+import copy from 'lucide-static/icons/copy.svg?raw';
+import imagePlus from 'lucide-static/icons/image-plus.svg?raw';
+import star from 'lucide-static/icons/star.svg?raw';
+import arrowLeft from 'lucide-static/icons/arrow-left.svg?raw';
+import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
+import settings from 'lucide-static/icons/settings.svg?raw';
 
 const icons = {
   box,
@@ -50,6 +56,12 @@ const icons = {
   'shield-check': shieldCheck,
   'trash-2': trash2,
   minimize,
+  copy,
+  'image-plus': imagePlus,
+  star,
+  'arrow-left': arrowLeft,
+  'arrow-right': arrowRight,
+  settings,
 };
 
 export function drawIcon(element, name) {

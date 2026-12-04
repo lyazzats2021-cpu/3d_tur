@@ -31,7 +31,10 @@
           <h1 id="workspace-title">Студия панорам</h1>
           <p>Загружайте фотографии и исследуйте пространство со всех сторон.</p>
         </div>
-        <button type="button" class="button button-quiet" id="help"><span data-icon="circle-help"></span> Справка</button>
+        <div class="workspace-actions">
+          <button type="button" class="button button-quiet" id="project-settings"><span data-icon="settings"></span> О проекте</button>
+          <button type="button" class="button button-quiet" id="help"><span data-icon="circle-help"></span> Справка</button>
+        </div>
       </section>
 
       <div class="studio-grid">
@@ -45,6 +48,11 @@
               <span class="drop-hint">или перетащите сюда</span>
               <span class="upload-formats">JPG, PNG, WebP · до 25 МБ</span>
             </button>
+            <div id="upload-progress" class="upload-progress" hidden>
+              <label for="upload-meter">Подготовка изображений</label>
+              <progress id="upload-meter"></progress>
+              <span id="upload-count" role="status"></span>
+            </div>
             <p id="file-errors" class="notice notice-error" role="alert" hidden></p>
             <div class="section-label">ИЗОБРАЖЕНИЯ <span id="image-count" class="count">0</span></div>
             <ul class="scene-list" id="scene-list" aria-label="Загруженные изображения"></ul>
@@ -105,6 +113,10 @@
               <label for="scene-name" class="section-label">НАЗВАНИЕ СЦЕНЫ</label>
               <input id="scene-name" type="text" maxlength="70" placeholder="Название сцены" disabled>
             </div>
+            <div>
+              <label for="scene-description" class="section-label">ОПИСАНИЕ СЦЕНЫ</label>
+              <textarea id="scene-description" class="editor-field" rows="2" maxlength="600" placeholder="Что увидит посетитель?" disabled></textarea>
+            </div>
             <div class="camera-section">
               <h3 class="section-label"><span data-icon="aperture"></span> КАМЕРА</h3>
               <div id="camera-fields"></div>
@@ -117,8 +129,19 @@
       <section class="panel filmstrip" aria-labelledby="filmstrip-title">
         <div class="filmstrip-heading">
           <div><span class="panel-icon amber" data-icon="panels-top-left"></span><h2 id="filmstrip-title">Сцены проекта</h2><span class="count" id="scene-count">0</span></div>
-          <span class="filmstrip-hint">Выберите сцену для просмотра</span>
+          <div class="scene-actions" role="group" aria-label="Действия с выбранной сценой">
+            <button type="button" class="button button-quiet" id="duplicate-scene" disabled><span data-icon="copy"></span> Дублировать</button>
+            <button type="button" class="button button-quiet" id="replace-image" disabled><span data-icon="image-plus"></span> Заменить фото</button>
+            <button type="button" class="button button-quiet" id="set-start-scene" disabled><span data-icon="star"></span><span id="set-start-label">Сделать стартовой</span></button>
+            <div class="scene-order" role="group" aria-label="Порядок сцен">
+              <button type="button" class="icon-button" id="move-scene-left" aria-label="Переместить сцену влево" title="Переместить сцену влево" disabled><span data-icon="arrow-left"></span></button>
+              <button type="button" class="icon-button" id="move-scene-right" aria-label="Переместить сцену вправо" title="Переместить сцену вправо" disabled><span data-icon="arrow-right"></span></button>
+            </div>
+          </div>
         </div>
+        <input type="file" id="replace-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+        <p id="replace-progress" class="notice notice-info" role="status" hidden></p>
+        <p id="replace-error" class="notice notice-error" role="alert" hidden></p>
         <div id="thumbnails" class="thumbnails" aria-label="Миниатюры сцен"></div>
       </section>
 
@@ -128,26 +151,70 @@
       </footer>
     </main>
 
-    <dialog id="help-dialog" class="dialog">
+    <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
       <form method="dialog">
-        <h2>Как работать в студии</h2>
+        <h2 id="help-title">Как работать в студии</h2>
         <ol>
-          <li>Загрузите JPG, PNG или WebP или перетащите файл в медиатеку.</li>
+          <li>Выберите один или несколько файлов JPG, JPEG, PNG или WebP либо перетащите их в медиатеку. Каждый файл станет отдельной сценой.</li>
           <li>Выберите тип. Обычное фото открывается на плоскости. Для частичной эквидистантной панорамы укажите охват, а для полной сферической используйте развёртку 2:1.</li>
           <li>Поворачивайте камеру мышью, пальцем или стрелками, когда фокус в просмотрщике. Меняйте масштаб колесом, щипком или кнопками.</li>
+          <li>В разделе «Сцены проекта» можно дублировать сцену, заменить фото, назначить стартовую и изменить порядок стрелками.</li>
           <li>Параметры камеры задают исходный ракурс. Кнопка сброса возвращает к этому ракурсу.</li>
         </ol>
         <p>Сцены хранятся в открытой вкладке. После обновления страницы загруженные файлы нужно выбрать снова.</p>
         <button class="button button-primary" autofocus>Понятно</button>
       </form>
     </dialog>
-    <dialog id="new-dialog" class="dialog">
+    <dialog id="project-dialog" class="dialog" aria-labelledby="project-dialog-title">
       <form method="dialog">
-        <h2>Создать новый проект?</h2>
-        <p>Загруженные сцены и настройки текущего проекта будут удалены из студии.</p>
+        <h2 id="project-dialog-title">Виртуальный тур</h2>
+        <div class="dialog-field">
+          <label for="tour-name" class="section-label">НАЗВАНИЕ ТУРА</label>
+          <input id="tour-name" class="editor-field" maxlength="70" autofocus>
+        </div>
+        <div class="dialog-field">
+          <label for="project-description" class="section-label">ОПИСАНИЕ ПРОЕКТА</label>
+          <textarea id="project-description" class="editor-field" rows="3" maxlength="400" placeholder="О чём этот тур?"></textarea>
+        </div>
+        <p id="project-summary" class="project-summary"></p>
+        <div class="dialog-actions project-dialog-actions">
+          <button type="button" class="button button-danger-quiet" id="clear-project"><span data-icon="trash-2"></span> Очистить сцены</button>
+          <button class="button button-quiet" value="cancel" formnovalidate>Отмена</button>
+          <button class="button button-primary" value="save">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="new-dialog" class="dialog" aria-labelledby="new-dialog-title" aria-describedby="new-dialog-message">
+      <form method="dialog">
+        <h2 id="new-dialog-title">Создать новый проект?</h2>
+        <p id="new-dialog-message">Загруженные сцены и настройки текущего проекта будут удалены из студии.</p>
         <div class="dialog-actions">
           <button class="button button-quiet" value="cancel" autofocus>Отмена</button>
-          <button class="button button-primary" value="create">Создать</button>
+          <button class="button button-danger" id="confirm-reset" value="create">Создать</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-message">
+      <form method="dialog">
+        <h2 id="delete-dialog-title">Удалить сцену?</h2>
+        <p id="delete-message"></p>
+        <div id="start-successor-field" class="dialog-field" hidden>
+          <label for="start-successor" class="section-label">НОВАЯ СТАРТОВАЯ СЦЕНА</label>
+          <select id="start-successor" class="editor-field"></select>
+        </div>
+        <div class="dialog-actions">
+          <button class="button button-quiet" value="cancel" autofocus>Отмена</button>
+          <button class="button button-danger" value="delete">Удалить</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="replace-dialog" class="dialog" aria-labelledby="replace-dialog-title" aria-describedby="replace-message">
+      <form method="dialog">
+        <h2 id="replace-dialog-title">Заменить фото сцены?</h2>
+        <p id="replace-message"></p>
+        <div class="dialog-actions">
+          <button class="button button-quiet" value="cancel" autofocus>Отмена</button>
+          <button class="button button-primary" value="replace">Заменить</button>
         </div>
       </form>
     </dialog>
